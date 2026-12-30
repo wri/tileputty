@@ -96,7 +96,9 @@ def copy_tiles(
 ) -> Iterator[str]:
     """Upload files to S3 and update file header."""
 
-    config = Config(retries={"max_attempts": 10, "mode": "standard"})
+    # S3 may ask to slow down when uploading many tiles at once. Unlike "standard",
+    # "legacy" doesn't stop retrying when many requests need it, and waits longer.
+    config = Config(retries={"max_attempts": 10, "mode": "legacy"})
     endpoint_url = os.environ.get("ENDPOINT_URL", None)
     s3 = boto3.client("s3", config=config, endpoint_url=endpoint_url)
 
